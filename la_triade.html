@@ -1,0 +1,2290 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LA TRIADE — Cave, Lectures & Cap</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS — THÈME NUIT UNIQUE « SALON »
+       100 % HORS-LIGNE — ZÉRO DÉPENDANCE EXTERNE
+       ========================================================================== */
+    :root {
+      --bg-app: #0c110e;
+      --bg-sidebar: #090d0b;
+      --bg-card: #131a15;
+      --bg-card-alt: #19221c;
+      --bg-input: #0e1410;
+      --border: #26332a;
+      --border-strong: #374a3d;
+      --text-main: #e8e2d5;
+      --text-muted: #9ca69d;
+      --accent-gold: #c8a45d;
+      --accent-gold-bg: rgba(200, 164, 93, 0.14);
+      --accent-green: #5c8a68;
+      --accent-green-bg: rgba(92, 138, 104, 0.16);
+      --accent-red: #b85348;
+      --accent-red-bg: rgba(184, 83, 72, 0.15);
+      --accent-slate: #6b7b8c;
+      --accent-slate-bg: rgba(107, 123, 140, 0.16);
+
+      --font-serif: Georgia, "Times New Roman", Garamond, serif;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sidebar-w: 272px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .serif {
+      font-family: var(--font-serif);
+      font-weight: 600;
+      letter-spacing: 0.015em;
+    }
+
+    .mono { font-family: var(--font-mono); }
+    .hidden { display: none !important; }
+    .text-muted { color: var(--text-muted); }
+    .text-gold { color: var(--accent-gold); }
+    .text-green { color: var(--accent-green); }
+    .text-red { color: var(--accent-red); }
+    .text-xs { font-size: 0.76rem; }
+    .text-sm { font-size: 0.86rem; }
+
+    svg.ico {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      flex-shrink: 0;
+    }
+    svg.ico-sm { width: 15px; height: 15px; }
+
+    /* ==========================================================================
+       LAYOUT : SIDEBAR FIXE + CONTENU PRINCIPAL
+       ========================================================================== */
+    .app-shell { display: flex; min-height: 100vh; }
+
+    .mobile-header {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 56px;
+      background-color: var(--bg-sidebar);
+      border-bottom: 1px solid var(--border);
+      padding: 0 1rem;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 45;
+    }
+
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.68);
+      z-index: 48;
+    }
+    .sidebar-overlay.open { display: block; }
+
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      width: var(--sidebar-w);
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 50;
+      transition: transform 0.24s ease;
+      overflow-y: auto;
+    }
+
+    .sidebar-top { padding: 1.35rem 1rem 1rem; }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 0 0.25rem 1.15rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.1rem;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      background-color: #161f19;
+      border: 1px solid rgba(200, 164, 93, 0.45);
+      color: var(--accent-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-name { font-size: 1.16rem; letter-spacing: 0.11em; line-height: 1.1; color: var(--text-main); }
+    .brand-sub { font-size: 0.72rem; color: var(--text-muted); margin-top: 3px; }
+
+    .nav-group-label {
+      font-size: 0.67rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--text-muted);
+      padding: 0.7rem 0.6rem 0.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-group-badge {
+      font-size: 0.6rem;
+      padding: 0.12rem 0.48rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .nav-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 0.6rem 0.72rem;
+      border-radius: 0.5rem;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      margin-bottom: 0.2rem;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .nav-item:hover { background-color: var(--bg-card); color: var(--text-main); }
+    .nav-item.active {
+      background-color: var(--accent-gold-bg);
+      border-color: rgba(200, 164, 93, 0.38);
+      color: var(--accent-gold);
+    }
+
+    .sidebar-bottom {
+      padding: 1rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .member-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.52rem 0.72rem;
+      border-radius: 0.5rem;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      cursor: pointer;
+      font-size: 0.84rem;
+    }
+    .member-btn:hover { border-color: var(--accent-gold); }
+
+    .main-content {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      padding: 2rem 2.2rem 4.5rem;
+      max-width: calc(100% - var(--sidebar-w));
+    }
+    .main-inner { max-width: 1080px; margin: 0 auto; }
+
+    @media (max-width: 900px) {
+      .mobile-header { display: flex; }
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-content {
+        margin-left: 0;
+        max-width: 100%;
+        padding: 4.6rem 1rem 4rem;
+      }
+    }
+
+    /* ==========================================================================
+       COMPOSANTS : CARTES, BOUTONS, FORMULAIRES, BADGES
+       ========================================================================== */
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 1.05rem;
+      margin-bottom: 1.35rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .page-kicker {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--accent-gold);
+      margin-bottom: 0.25rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .page-title { font-size: 1.72rem; line-height: 1.2; }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 0.65rem;
+      padding: 1.2rem;
+      transition: border-color 0.16s ease, background-color 0.16s ease;
+    }
+    .card-hover:hover { border-color: var(--border-strong); }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.95rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(305px, 1fr)); gap: 1rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1.05rem; }
+
+    .flex-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+    .flex-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.55rem; }
+    .mt-1 { margin-top: 0.5rem; }
+    .mt-2 { margin-top: 1rem; }
+    .mt-3 { margin-top: 1.5rem; }
+    .mb-1 { margin-bottom: 0.5rem; }
+    .mb-2 { margin-bottom: 1rem; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.42rem;
+      padding: 0.52rem 0.9rem;
+      border-radius: 0.48rem;
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background-color: var(--bg-card-alt);
+      color: var(--text-main);
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--accent-gold); }
+
+    .btn-brass {
+      background-color: var(--accent-gold);
+      color: #0c110e;
+      border-color: var(--accent-gold);
+      font-weight: 600;
+    }
+    .btn-brass:hover { filter: brightness(1.08); }
+
+    .btn-sm { padding: 0.32rem 0.62rem; font-size: 0.76rem; }
+    .btn-danger { color: var(--accent-red); background: transparent; border-color: transparent; }
+    .btn-danger:hover { background: var(--accent-red-bg); border-color: rgba(184, 83, 72, 0.45); }
+
+    /* Boutons Aimé / Pas aimé */
+    .vote-group { display: inline-flex; align-items: center; gap: 0.3rem; }
+    .vote-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 28px;
+      border-radius: 0.42rem;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .vote-btn:hover { border-color: var(--border-strong); color: var(--text-main); }
+    .vote-btn.liked {
+      background: var(--accent-green-bg);
+      border-color: var(--accent-green);
+      color: var(--accent-green);
+    }
+    .vote-btn.disliked {
+      background: var(--accent-red-bg);
+      border-color: var(--accent-red);
+      color: var(--accent-red);
+    }
+
+    /* Onglets / Pills */
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 0.42rem; margin-bottom: 0.95rem; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.4rem 0.82rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 0.81rem;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .pill:hover { color: var(--text-main); border-color: var(--border-strong); }
+    .pill.active {
+      background-color: var(--accent-gold-bg);
+      color: var(--accent-gold);
+      border-color: var(--accent-gold);
+      font-weight: 600;
+    }
+    .pill-count {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 0.05rem 0.4rem;
+      border-radius: 999px;
+      background: var(--bg-input);
+      color: inherit;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.28rem;
+      padding: 0.18rem 0.56rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 500;
+      background-color: var(--bg-card-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+    .badge-gold { background: var(--accent-gold-bg); color: var(--accent-gold); border-color: rgba(200, 164, 93, 0.42); }
+    .badge-green { background: var(--accent-green-bg); color: var(--accent-green); border-color: rgba(82, 183, 136, 0.45); }
+    .badge-slate { background: var(--accent-slate-bg); color: #94a3b8; border-color: rgba(100, 116, 139, 0.45); }
+
+    /* Différenciation visuelle forte des cartes Livres */
+    .book-section-head {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      margin: 1.4rem 0 0.8rem;
+      padding-bottom: 0.45rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .book-section-head:first-child { margin-top: 0.2rem; }
+    .book-section-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+
+    .book-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+      border-left-width: 4px;
+    }
+    .book-card.status-encours { border-left-color: var(--accent-gold); background-color: var(--bg-card); }
+    .book-card.status-alire { border-left-color: var(--accent-slate); background-color: #101713; }
+    .book-card.status-lu { border-left-color: var(--accent-green); background-color: var(--bg-card); }
+
+    .status-quick-select {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.73rem;
+      padding: 0.2rem 0.45rem;
+      border-radius: 0.4rem;
+      cursor: pointer;
+    }
+    .status-quick-select:focus { outline: none; border-color: var(--accent-gold); color: var(--text-main); }
+
+    /* Formulaires */
+    label.field-label {
+      display: block;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--text-muted);
+      margin-bottom: 0.3rem;
+    }
+    .input, select.input, textarea.input {
+      width: 100%;
+      padding: 0.54rem 0.76rem;
+      border-radius: 0.48rem;
+      border: 1px solid var(--border);
+      background-color: var(--bg-input);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.87rem;
+    }
+    .input:focus { outline: none; border-color: var(--accent-gold); }
+    textarea.input { resize: vertical; }
+
+    /* Pastilles puissance cigare */
+    .strength-dots { display: inline-flex; align-items: center; gap: 4px; }
+    .s-dot {
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      border: 1px solid var(--accent-gold);
+      display: inline-block;
+    }
+    .s-dot.filled { background-color: var(--accent-gold); }
+    .s-dot-btn {
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      border: 1.5px solid var(--accent-gold);
+      background: transparent;
+      cursor: pointer;
+    }
+    .s-dot-btn.filled { background-color: var(--accent-gold); }
+
+    .aroma-tag {
+      padding: 0.24rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .aroma-tag.selected {
+      background: var(--accent-gold-bg);
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+    }
+
+    /* Barres de progression & Checklists */
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background-color: var(--bg-input);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      background-color: var(--accent-gold);
+      border-radius: 999px;
+      transition: width 0.28s ease;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      padding: 0.5rem 0.7rem;
+      border-radius: 0.48rem;
+      background-color: var(--bg-card-alt);
+      border: 1px solid transparent;
+      margin-bottom: 0.4rem;
+      font-size: 0.85rem;
+    }
+    .check-row:hover { border-color: var(--border); }
+    .check-row label { display: flex; align-items: center; gap: 0.55rem; cursor: pointer; flex: 1; }
+    .check-row input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--accent-gold); cursor: pointer; }
+    .done-text { text-decoration: line-through; color: var(--text-muted); }
+
+    /* Tableaux */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th {
+      text-align: left;
+      font-size: 0.69rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      padding: 0.6rem 0.7rem;
+      border-bottom: 1px solid var(--border);
+    }
+    td { padding: 0.65rem 0.7rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+
+    .stat-value { font-family: var(--font-serif); font-size: 1.85rem; color: var(--accent-gold); line-height: 1.1; margin: 0.25rem 0; }
+    .measures-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 0.75rem; }
+
+    /* Modales & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 5, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 70;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 0.75rem;
+      width: 100%;
+      max-width: 660px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 1.45rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background-color: var(--bg-card-alt);
+      color: var(--text-main);
+      border: 1px solid var(--accent-gold);
+      padding: 0.62rem 1rem;
+      border-radius: 0.5rem;
+      font-size: 0.83rem;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      z-index: 90;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- EN-TÊTE MOBILE -->
+  <div class="mobile-header">
+    <button class="btn btn-sm" onclick="toggleSidebar(true)" aria-label="Ouvrir le menu">
+      <svg class="ico" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      <span>Menu</span>
+    </button>
+    <div class="serif text-gold" style="letter-spacing:0.12em; font-size:0.98rem;">LA TRIADE</div>
+    <button class="btn btn-sm btn-brass" onclick="openShareModal()" aria-label="Partager">
+      <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+    </button>
+  </div>
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar(false)"></div>
+
+  <div class="app-shell">
+    <!-- ==================== BARRE LATÉRALE FIXE ==================== -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <!-- Nouvel emblème géométrique La Triade : pyramide pleine à 3 facettes laiton -->
+            <svg viewBox="0 0 100 100" width="28" height="28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <polygon points="50,10 67.7,44.5 50,53.2 32.3,44.5" fill="#c8a45d"/>
+              <polygon points="29.8,49.4 47.4,58 47.4,76.5 12,84" fill="#c8a45d"/>
+              <polygon points="70.2,49.4 88,84 52.6,76.5 52.6,58" fill="#c8a45d"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-name serif">LA TRIADE</div>
+            <div class="brand-sub">Cave, Lectures & Cap</div>
+          </div>
+        </div>
+
+        <div class="nav-group-label">
+          <span>COMMUN</span>
+          <span class="nav-group-badge">PARTAGEABLE</span>
+        </div>
+        <button class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard')">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Vue d'ensemble</span>
+        </button>
+        <button class="nav-item" data-tab="cave" onclick="switchTab('cave')">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+          <span>Cave, Cigares & Table</span>
+        </button>
+        <button class="nav-item" data-tab="biblio" onclick="switchTab('biblio')">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          <span>Bibliothèque & Notes</span>
+        </button>
+        <button class="nav-item" data-tab="banquets" onclick="switchTab('banquets')">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>Banquets & Dîners</span>
+        </button>
+
+        <div class="nav-group-label mt-2">
+          <span>PRIVÉ</span>
+          <span class="nav-group-badge">
+            <svg class="ico" style="width:11px;height:11px;" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            PERSONNEL
+          </span>
+        </div>
+        <button class="nav-item" data-tab="vestiaire" onclick="switchTab('vestiaire')">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
+          <span>Vestiaire & Mesures</span>
+        </button>
+        <button class="nav-item" data-tab="cap" onclick="switchTab('cap')">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+          <span>Cap & Garage</span>
+        </button>
+      </div>
+
+      <div class="sidebar-bottom">
+        <button class="member-btn" onclick="openProfileModal()" title="Modifier votre prénom">
+          <span>Membre : <strong class="text-gold" id="sidebar-username">Louis-Joseph</strong></span>
+          <svg class="ico ico-sm text-muted" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </button>
+
+        <button class="btn btn-brass" style="width:100%;" onclick="openShareModal()">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          <span>Partager / Fusionner (La Triade)</span>
+        </button>
+
+        <button class="btn btn-sm" style="width:100%;" onclick="openBackupModal()">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Sauvegarde .json</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ==================== ZONE PRINCIPALE ==================== -->
+    <main class="main-content">
+      <div class="main-inner">
+
+        <!-- 1. VUE D'ENSEMBLE -->
+        <section id="tab-dashboard" class="tab-panel">
+          <div class="page-header">
+            <div>
+              <div class="page-kicker">LA TRIADE — Tableau de bord</div>
+              <h1 class="page-title">Vue d'ensemble</h1>
+            </div>
+            <div class="flex-row">
+              <button class="btn btn-brass btn-sm" onclick="openCaveModal(null, 'Cigare')">+ Cigare / Cave</button>
+              <button class="btn btn-sm" onclick="openBookModal()">+ Livre</button>
+              <button class="btn btn-sm" onclick="openShareModal()">Partager (Triade)</button>
+            </div>
+          </div>
+
+          <div class="grid-4 mb-2" id="dash-stats"></div>
+
+          <div class="grid-2 mt-2">
+            <div class="card">
+              <div class="flex-between mb-2">
+                <h3 class="serif">Derniers ajouts</h3>
+                <span class="text-xs text-muted">Cave & Bibliothèque</span>
+              </div>
+              <div id="dash-recent"></div>
+            </div>
+
+            <div class="card" style="display:flex; flex-direction:column; justify-content:space-between; background: linear-gradient(160deg, var(--bg-card), var(--bg-card-alt));">
+              <div>
+                <div class="flex-between">
+                  <div class="page-kicker">Esprit de La Triade</div>
+                  <svg viewBox="0 0 100 100" width="26" height="26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="opacity:0.8;">
+                    <polygon points="50,10 67.7,44.5 50,53.2 32.3,44.5" fill="#c8a45d"/>
+                    <polygon points="29.8,49.4 47.4,58 47.4,76.5 12,84" fill="#c8a45d"/>
+                    <polygon points="70.2,49.4 88,84 52.6,76.5 52.6,58" fill="#c8a45d"/>
+                  </svg>
+                </div>
+                <h3 class="serif mt-1" style="font-size:1.25rem;">Refuser le choix par défaut.</h3>
+                <p class="text-sm text-muted mt-1">
+                  La tenue ne dépend pas du budget, mais de l'exigence portée aux choses : choisir une vraie Weißbier plutôt qu'une blonde industrielle, lire des ouvrages durables, soigner la table entre amis et avancer patiemment sur son cap.
+                </p>
+              </div>
+              <div class="flex-between mt-3" style="padding-top:0.85rem; border-top:1px solid var(--border);">
+                <span class="text-xs text-gold mono">100 % LOCAL • HORS-LIGNE</span>
+                <button class="btn btn-sm" onclick="switchTab('biblio')">Ouvrir la Bibliothèque</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. CAVE, CIGARES & TABLE -->
+        <section id="tab-cave" class="tab-panel hidden">
+          <div class="page-header">
+            <div>
+              <div class="page-kicker">LA TRIADE — Partageable</div>
+              <h1 class="page-title">Cave, Cigares & Table</h1>
+            </div>
+            <div class="flex-row">
+              <button class="btn btn-brass" onclick="openCaveModal(null, 'Cigare')">+ Ajouter un Cigare</button>
+              <button class="btn" onclick="openCaveModal(null, 'Bière')">+ Bière / Vin / Table</button>
+            </div>
+          </div>
+
+          <div class="filter-pills" id="cave-cat-pills">
+            <button class="pill active" onclick="setCaveCat('Tout')">Tout</button>
+            <button class="pill" onclick="setCaveCat('Cigare')">Cigare</button>
+            <button class="pill" onclick="setCaveCat('Bière')">Bière</button>
+            <button class="pill" onclick="setCaveCat('Vin & Spiritueux')">Vin & Spiritueux</button>
+            <button class="pill" onclick="setCaveCat('Table & Produit')">Table & Produit</button>
+          </div>
+
+          <div class="flex-row mb-2">
+            <input type="text" id="cave-search" class="input" style="flex:1; min-width:210px;" placeholder="Rechercher un cigare, terroir, arôme, bière, produit..." oninput="renderCave()" />
+            <select id="cave-vote-filter" class="input" style="width:auto;" onchange="renderCave()">
+              <option value="Tous">Tous les avis</option>
+              <option value="liked">Aimés</option>
+              <option value="disliked">Pas aimés</option>
+            </select>
+            <select id="cave-member-filter" class="input" style="width:auto; min-width:150px;" onchange="renderCave()">
+              <option value="Tous">Tous les membres</option>
+            </select>
+          </div>
+
+          <div id="cave-grid" class="grid-3"></div>
+        </section>
+
+        <!-- 3. BIBLIOTHÈQUE & NOTES -->
+        <section id="tab-biblio" class="tab-panel hidden">
+          <div class="page-header">
+            <div>
+              <div class="page-kicker">LA TRIADE — Partageable</div>
+              <h1 class="page-title">Bibliothèque & Notes</h1>
+            </div>
+            <button class="btn btn-brass" onclick="openBookModal()">+ Ajouter un livre</button>
+          </div>
+
+          <div class="filter-pills" id="biblio-status-pills"></div>
+
+          <div class="flex-row mb-2">
+            <input type="text" id="biblio-search" class="input" style="flex:1; min-width:210px;" placeholder="Rechercher par titre, auteur, ISBN ou notes..." oninput="renderBiblio()" />
+            <select id="biblio-vote-filter" class="input" style="width:auto;" onchange="renderBiblio()">
+              <option value="Tous">Tous les avis</option>
+              <option value="liked">Aimés</option>
+              <option value="disliked">Pas aimés</option>
+            </select>
+            <select id="biblio-member-filter" class="input" style="width:auto; min-width:150px;" onchange="renderBiblio()">
+              <option value="Tous">Tous les membres</option>
+            </select>
+          </div>
+
+          <div id="biblio-container"></div>
+        </section>
+
+        <!-- 4. BANQUETS & DÎNERS -->
+        <section id="tab-banquets" class="tab-panel hidden">
+          <div class="page-header">
+            <div>
+              <div class="page-kicker">LA TRIADE — Partageable</div>
+              <h1 class="page-title">Banquets & Dîners</h1>
+            </div>
+            <button class="btn btn-brass" onclick="addBanquet()">+ Nouvel événement</button>
+          </div>
+
+          <div class="filter-pills" id="banquet-tabs"></div>
+          <div id="banquet-content"></div>
+        </section>
+
+        <!-- 5. VESTIAIRE & MESURES (PRIVÉ) -->
+        <section id="tab-vestiaire" class="tab-panel hidden">
+          <div class="page-header">
+            <div>
+              <div class="page-kicker">
+                <svg class="ico" style="width:13px;height:13px;" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                Privé — Jamais partagé
+              </div>
+              <h1 class="page-title">Vestiaire & Mesures</h1>
+            </div>
+          </div>
+
+          <div class="card mb-2">
+            <div class="flex-between mb-1">
+              <h3 class="serif">Mes mensurations</h3>
+              <span class="text-xs text-muted">Sauvegarde automatique — utile en seconde main</span>
+            </div>
+            <div class="measures-grid mt-1">
+              <div>
+                <label class="field-label">Taille</label>
+                <input type="text" id="m-height" class="input mono" placeholder="180 cm" oninput="saveMeasure('height', this.value)" />
+              </div>
+              <div>
+                <label class="field-label">Poids</label>
+                <input type="text" id="m-weight" class="input mono" placeholder="74 kg" oninput="saveMeasure('weight', this.value)" />
+              </div>
+              <div>
+                <label class="field-label">Tour de poitrine</label>
+                <input type="text" id="m-chest" class="input mono" placeholder="98 cm" oninput="saveMeasure('chest', this.value)" />
+              </div>
+              <div>
+                <label class="field-label">Tour de taille</label>
+                <input type="text" id="m-waist" class="input mono" placeholder="82 cm" oninput="saveMeasure('waist', this.value)" />
+              </div>
+              <div>
+                <label class="field-label">Tour de cou / Col</label>
+                <input type="text" id="m-collar" class="input mono" placeholder="39 cm / M" oninput="saveMeasure('collar', this.value)" />
+              </div>
+              <div>
+                <label class="field-label">Taille veste</label>
+                <input type="text" id="m-jacket" class="input mono" placeholder="48 / 50" oninput="saveMeasure('jacket', this.value)" />
+              </div>
+              <div>
+                <label class="field-label">Taille pantalon</label>
+                <input type="text" id="m-pants" class="input mono" placeholder="40 / W31 L32" oninput="saveMeasure('pants', this.value)" />
+              </div>
+              <div>
+                <label class="field-label">Pointure</label>
+                <input type="text" id="m-shoe" class="input mono" placeholder="43 EU / 9 UK" oninput="saveMeasure('shoe', this.value)" />
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="flex-between mb-2">
+              <h3 class="serif">Liste de chasse vestiaire</h3>
+              <span class="badge badge-gold mono" id="vest-counter">0 à chiner</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Statut</th>
+                    <th>Pièce</th>
+                    <th>Matière / Couleur souhaitée</th>
+                    <th>Budget max (€)</th>
+                    <th style="text-align:right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="vest-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="grid-2 mt-2" style="padding-top:1rem; border-top:1px solid var(--border); gap:0.75rem;">
+              <div>
+                <label class="field-label">Pièce recherchée</label>
+                <input type="text" id="v-new-name" class="input" placeholder="Ex: Veste cirée, Loafer cuir..." />
+              </div>
+              <div class="flex-row" style="align-items:flex-end;">
+                <div style="flex:1; min-width:130px;">
+                  <label class="field-label">Matière / Couleur souhaitée</label>
+                  <input type="text" id="v-new-criteria" class="input" placeholder="Laine flanelle gris, coton huilé olive..." />
+                </div>
+                <div style="width:100px;">
+                  <label class="field-label">Budget max (€)</label>
+                  <input type="number" id="v-new-max" class="input mono" placeholder="90" />
+                </div>
+                <button class="btn btn-brass" onclick="addVestItem()">Ajouter</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. CAP & GARAGE (PRIVÉ) -->
+        <section id="tab-cap" class="tab-panel hidden">
+          <div class="page-header">
+            <div>
+              <div class="page-kicker">
+                <svg class="ico" style="width:13px;height:13px;" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                Privé — Jamais partagé
+              </div>
+              <h1 class="page-title">Cap & Garage</h1>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <!-- Projet Vieille Mercedes -->
+            <div class="card">
+              <div class="flex-between mb-1">
+                <h3 class="serif">Vieille Mercedes</h3>
+                <span class="badge badge-gold">190E / W124 — 4 à 8 k€</span>
+              </div>
+              <p class="text-xs text-muted mb-2">Une ancienne remise propre soi-même, entre 4 000 € et 8 000 €.</p>
+
+              <div class="mb-1">
+                <label class="field-label">Modèle visé</label>
+                <input type="text" id="car-model" class="input" oninput="updateGarage('model', this.value)" />
+              </div>
+
+              <div class="grid-2" style="grid-template-columns:1fr 1fr; gap:0.65rem;">
+                <div>
+                  <label class="field-label">Cagnotte actuelle (€)</label>
+                  <input type="number" id="car-saved" class="input mono" oninput="updateGarage('saved', Number(this.value))" />
+                </div>
+                <div>
+                  <label class="field-label">Objectif (€)</label>
+                  <input type="number" id="car-target" class="input mono" oninput="updateGarage('target', Number(this.value))" />
+                </div>
+              </div>
+
+              <div class="mt-2">
+                <div class="flex-between text-xs mb-1">
+                  <span class="text-muted">Avancement</span>
+                  <strong class="mono text-gold" id="car-pct">0%</strong>
+                </div>
+                <div class="progress-track"><div class="progress-fill" id="car-bar" style="width:0%"></div></div>
+              </div>
+
+              <div class="mt-2">
+                <label class="field-label">Tâches & pièces de remise en état</label>
+                <div id="car-steps-list"></div>
+                <div class="flex-row mt-1">
+                  <input type="text" id="car-new-step" class="input" style="flex:1;" placeholder="Ajouter une tâche ou pièce..." />
+                  <button class="btn btn-sm btn-brass" onclick="addCarStep()">+</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Paliers de trajectoire -->
+            <div class="card">
+              <div class="flex-between mb-1">
+                <h3 class="serif">Paliers de trajectoire</h3>
+                <span class="badge badge-gold">3 Paliers</span>
+              </div>
+              <p class="text-xs text-muted mb-2">Vos 3 repères personnalisables (Patrimoine, Indépendance, Cap).</p>
+              <div id="cap-goals-list"></div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== MODALE : PROFIL MEMBRE ==================== -->
+  <div class="modal-backdrop" id="modal-profile">
+    <div class="modal-box" style="max-width:400px;">
+      <h3 class="serif mb-1">Prénom du membre</h3>
+      <p class="text-xs text-muted mb-2">Affiché sur vos fiches lorsque vous partagez vos trouvailles dans La Triade.</p>
+      <label class="field-label">Prénom / Pseudo</label>
+      <input type="text" id="profile-input" class="input" placeholder="Ex: Louis-Joseph" />
+      <div class="flex-between mt-2">
+        <button class="btn" onclick="closeModal('modal-profile')">Annuler</button>
+        <button class="btn btn-brass" onclick="saveProfile()">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE : CAVE, CIGARES & TABLE ==================== -->
+  <div class="modal-backdrop" id="modal-cave">
+    <div class="modal-box">
+      <div class="flex-between mb-2">
+        <h3 class="serif" id="cave-modal-title">Nouvelle fiche</h3>
+        <button class="btn btn-sm" onclick="closeModal('modal-cave')">Fermer</button>
+      </div>
+      <input type="hidden" id="cave-id" />
+
+      <div class="grid-2" style="gap:0.75rem;">
+        <div>
+          <label class="field-label">Catégorie</label>
+          <select id="cave-category" class="input" onchange="toggleCaveFormFields()">
+            <option value="Cigare">Cigare</option>
+            <option value="Bière">Bière</option>
+            <option value="Vin & Spiritueux">Vin & Spiritueux</option>
+            <option value="Table & Produit">Table & Produit</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Nom *</label>
+          <input type="text" id="cave-name" class="input" placeholder="Ex: Romeo y Julieta Mille Fleurs" />
+        </div>
+      </div>
+
+      <!-- Champs spécifiques CIGARE -->
+      <div id="cave-cigar-fields" class="mt-2">
+        <div class="grid-2" style="gap:0.75rem;">
+          <div>
+            <label class="field-label">Vitole</label>
+            <input type="text" id="cave-vitole" class="input" placeholder="Ex: Petit Corona, Robusto..." />
+          </div>
+          <div>
+            <label class="field-label">Terroir / Origine</label>
+            <input type="text" id="cave-origin" class="input" placeholder="Ex: Cuba, Nicaragua..." />
+          </div>
+        </div>
+
+        <div class="mt-2">
+          <label class="field-label">Puissance (1 à 5)</label>
+          <div class="flex-row" id="cave-strength-selector" style="gap:0.5rem;"></div>
+        </div>
+
+        <div class="mt-2">
+          <label class="field-label">Tags aromatiques</label>
+          <div class="flex-row" id="cave-aromas-selector" style="gap:0.4rem;"></div>
+        </div>
+
+        <div class="mt-2">
+          <label class="field-label">Accords</label>
+          <input type="text" id="cave-pairing" class="input" placeholder="Ex: Café noir, fin de repas..." />
+        </div>
+      </div>
+
+      <div class="grid-2 mt-2" style="gap:0.75rem;">
+        <div>
+          <label class="field-label">Lieu d'achat / Origine</label>
+          <input type="text" id="cave-place" class="input" placeholder="Ex: Civette, Caviste, Allemagne..." />
+        </div>
+        <div>
+          <label class="field-label">Prix (€)</label>
+          <input type="text" id="cave-price" class="input mono" placeholder="Ex: 11,00 ou 2,50" />
+        </div>
+      </div>
+
+      <div class="mt-2">
+        <label class="field-label">Avis</label>
+        <select id="cave-vote" class="input">
+          <option value="neutral">Neutre</option>
+          <option value="liked">Aimé</option>
+          <option value="disliked">Pas aimé</option>
+        </select>
+      </div>
+
+      <div class="mt-2">
+        <label class="field-label">Notes</label>
+        <textarea id="cave-notes" class="input" rows="4" placeholder="Impressions, tirage, rapport qualité/prix..."></textarea>
+      </div>
+
+      <div class="flex-between mt-2">
+        <button class="btn btn-danger hidden" id="cave-delete-btn" onclick="deleteCaveFromModal()">Supprimer</button>
+        <div class="flex-row" style="margin-left:auto;">
+          <button class="btn" onclick="closeModal('modal-cave')">Annuler</button>
+          <button class="btn btn-brass" onclick="saveCaveItem()">Enregistrer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE : LIVRE (BIBLIOTHÈQUE) ==================== -->
+  <div class="modal-backdrop" id="modal-book">
+    <div class="modal-box">
+      <div class="flex-between mb-2">
+        <h3 class="serif" id="book-modal-title">Fiche Livre</h3>
+        <button class="btn btn-sm" onclick="closeModal('modal-book')">Fermer</button>
+      </div>
+      <input type="hidden" id="book-id" />
+
+      <div class="grid-2" style="gap:0.75rem;">
+        <div>
+          <label class="field-label">Titre *</label>
+          <input type="text" id="book-title" class="input" placeholder="Titre de l'ouvrage" />
+        </div>
+        <div>
+          <label class="field-label">Auteur</label>
+          <input type="text" id="book-author" class="input" placeholder="Auteur" />
+        </div>
+        <div>
+          <label class="field-label">ISBN (saisie libre)</label>
+          <input type="text" id="book-isbn" class="input mono" placeholder="Ex: 978-2-226-44181-2" />
+        </div>
+        <div>
+          <label class="field-label">Thème</label>
+          <input type="text" id="book-theme" class="input" placeholder="Ex: Élégance, Vestiaire, Histoire..." />
+        </div>
+        <div>
+          <label class="field-label">Statut</label>
+          <select id="book-status" class="input">
+            <option value="En cours">En cours</option>
+            <option value="À lire">À lire</option>
+            <option value="Lu">Lu</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Avis</label>
+          <select id="book-vote" class="input">
+            <option value="neutral">Neutre</option>
+            <option value="liked">Aimé</option>
+            <option value="disliked">Pas aimé</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mt-2">
+        <label class="field-label">Notes de lecture</label>
+        <textarea id="book-notes" class="input" rows="7" placeholder="Idées clés, passages à retenir, réflexions..."></textarea>
+      </div>
+
+      <div class="flex-between mt-2">
+        <button class="btn btn-danger hidden" id="book-delete-btn" onclick="deleteBookFromModal()">Supprimer</button>
+        <div class="flex-row" style="margin-left:auto;">
+          <button class="btn" onclick="closeModal('modal-book')">Annuler</button>
+          <button class="btn btn-brass" onclick="saveBook()">Enregistrer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE : PARTAGE & FUSION (LA TRIADE) ==================== -->
+  <div class="modal-backdrop" id="modal-share">
+    <div class="modal-box">
+      <div class="flex-between mb-1">
+        <div>
+          <h3 class="serif">Partager / Fusionner (La Triade)</h3>
+          <p class="text-xs text-muted">100 % hors-ligne. Vestiaire et Cap & Garage ne sont jamais inclus.</p>
+        </div>
+        <button class="btn btn-sm" onclick="closeModal('modal-share')">Fermer</button>
+      </div>
+
+      <div class="filter-pills mt-2">
+        <button class="pill active" id="stab-send" onclick="switchShareTab('send')">Partager mes trouvailles</button>
+        <button class="pill" id="stab-merge" onclick="switchShareTab('merge')">Fusionner un partage</button>
+      </div>
+
+      <div id="share-send-panel">
+        <div class="card" style="background:var(--bg-card-alt); padding:0.9rem;">
+          <p class="text-sm">Signé <strong class="text-gold" id="share-sender-label">Louis-Joseph</strong> — sections partageables incluses :</p>
+          <p class="text-xs text-muted mt-1" id="share-counts-summary"></p>
+        </div>
+        <div class="flex-row mt-2">
+          <button class="btn btn-brass" onclick="copySyncCode()">Copier le bloc TRIADE_SYNC</button>
+          <button class="btn" onclick="downloadSyncJson()">Télécharger .json</button>
+        </div>
+        <textarea id="share-sync-preview" class="input mono text-xs mt-2 hidden" rows="4" readonly></textarea>
+      </div>
+
+      <div id="share-merge-panel" class="hidden">
+        <p class="text-sm mb-1">Collez un bloc <span class="mono text-gold">TRIADE_SYNC:...</span> ou chargez un fichier <span class="mono">.json</span>.</p>
+        <textarea id="merge-textarea" class="input mono text-xs" rows="5" placeholder="Collez ici TRIADE_SYNC:..."></textarea>
+        <div class="flex-between mt-2">
+          <label class="btn btn-sm" style="cursor:pointer;">
+            Charger un .json
+            <input type="file" accept=".json" onchange="loadMergeJsonFile(event)" class="hidden" />
+          </label>
+          <button class="btn btn-brass" onclick="analyzeMergeInput()">Analyser</button>
+        </div>
+
+        <div id="merge-preview-box" class="card mt-2 hidden" style="background:var(--bg-card-alt); border-color:var(--accent-gold);">
+          <p class="text-sm" id="merge-preview-text"></p>
+          <div class="flex-row mt-2">
+            <button class="btn btn-brass btn-sm" id="merge-confirm-btn" onclick="confirmMerge()">Confirmer la fusion</button>
+            <button class="btn btn-sm" onclick="cancelMergePreview()">Annuler</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE : SAUVEGARDE .JSON ==================== -->
+  <div class="modal-backdrop" id="modal-backup">
+    <div class="modal-box" style="max-width:460px;">
+      <div class="flex-between mb-1">
+        <h3 class="serif">Sauvegarde .json complète</h3>
+        <button class="btn btn-sm" onclick="closeModal('modal-backup')">Fermer</button>
+      </div>
+      <p class="text-sm text-muted mb-2">Exporte ou restaure l'ensemble de vos données La Triade (sections partageables et privées).</p>
+      <div class="flex-row">
+        <button class="btn btn-brass" onclick="exportFullBackup()">Exporter tout (.json)</button>
+        <label class="btn" style="cursor:pointer;">
+          Restaurer (.json)
+          <input type="file" accept=".json" onchange="importFullBackup(event)" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Enregistré</div>
+
+  <script>
+    /* ==========================================================================
+       CONSTANTES, ICÔNES SVG & ÉTAT INITIAL — LA TRIADE
+       ========================================================================== */
+    const STORAGE_KEY = 'la_triade_v1';
+    const AROMAS_LIST = ['Boisé', 'Cuir', 'Cacao', 'Café', 'Épices', 'Crème', 'Cèdre', 'Poivre'];
+
+    const ICO_THUMB_UP = `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>`;
+    const ICO_THUMB_DOWN = `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg>`;
+    const ICO_CHECK = `<svg class="ico" style="width:13px;height:13px;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>`;
+
+    const defaultState = {
+      username: 'Louis-Joseph',
+      books: [
+        {
+          id: 'bk-jacomet-1',
+          title: "L'Élégance est un art de vivre",
+          author: 'Hugo Jacomet',
+          isbn: '978-2-226-44181-2',
+          theme: 'Élégance',
+          status: 'En cours',
+          vote: 'liked',
+          notes: "Privilégier les matières naturelles (laine, coton épais, cuir pleine fleur), la justesse des proportions et une tenue calme sans ostentation.",
+          proposePar: 'Louis-Joseph',
+          createdAt: Date.now() - 300000
+        },
+        {
+          id: 'bk-roetzel-2',
+          title: "L'Éternel Masculin",
+          author: 'Bernhard Roetzel',
+          isbn: '978-3-8480-0827-8',
+          theme: 'Vestiaire',
+          status: 'À lire',
+          vote: 'neutral',
+          notes: "Référence encyclopédique sur le vestiaire classique masculin : tissus, coupes, souliers et entretien.",
+          proposePar: 'Louis-Joseph',
+          createdAt: Date.now() - 200000
+        }
+      ],
+      cave: [
+        {
+          id: 'cv-ryj-1',
+          category: 'Cigare',
+          name: 'Romeo y Julieta Mille Fleurs',
+          vitole: 'Petit Corona',
+          origin: 'Cuba',
+          strength: 3,
+          aromas: ['Boisé', 'Cuir', 'Crème'],
+          pairing: 'Café noir ou fin de repas',
+          place: 'Civette',
+          price: '11,00',
+          vote: 'liked',
+          notes: 'Équilibré et accessible, idéal pour partager un moment calme entre amis.',
+          proposePar: 'Louis-Joseph',
+          createdAt: Date.now() - 350000
+        },
+        {
+          id: 'cv-partagas-2',
+          category: 'Cigare',
+          name: 'Partagás Aristocrats',
+          vitole: 'Petit Cetros',
+          origin: 'Cuba',
+          strength: 4,
+          aromas: ['Terreux', 'Épicé', 'Cacao', 'Poivre'],
+          pairing: 'Après un repas consistant',
+          place: 'Civette',
+          price: '10,00',
+          vote: 'neutral',
+          notes: 'Plus corsé et terreux que le Mille Fleurs, franc caractère cubain.',
+          proposePar: 'Louis-Joseph',
+          createdAt: Date.now() - 250000
+        },
+        {
+          id: 'cv-weihen-3',
+          category: 'Bière',
+          name: 'Weihenstephaner Hefeweissbier',
+          place: 'Caviste / Allemagne',
+          price: '2,50',
+          vote: 'liked',
+          notes: 'Référence bavaroise de bière de blé. Mousse dense, tenue impeccable pour recevoir.',
+          proposePar: 'Louis-Joseph',
+          createdAt: Date.now() - 150000
+        },
+        {
+          id: 'cv-oettinger-4',
+          category: 'Bière',
+          name: 'Oettinger Hefeweißbier',
+          place: 'Supermarché / Allemagne',
+          price: '1,10',
+          vote: 'liked',
+          notes: 'Propre et carrée à petit prix, bien au-dessus des blondes industrielles par défaut.',
+          proposePar: 'Louis-Joseph',
+          createdAt: Date.now() - 50000
+        }
+      ],
+      banquets: [
+        {
+          id: 'bq-automne-1',
+          title: "Dîner d'automne entre potes",
+          date: '2026-12-19',
+          location: 'Appartement / Campagne',
+          guestsCount: 4,
+          menu: 'Pâtes soignées (sauce maison), pain au levain, fromage affiné. Bières Weihenstephaner / Oettinger et cigares en fin de soirée.',
+          proposePar: 'Louis-Joseph',
+          expenses: [
+            { id: 'ex-1', label: 'Courses repas & fromage', cost: 36 },
+            { id: 'ex-2', label: 'Bières Weißbier', cost: 18 },
+            { id: 'ex-3', label: 'Cigares', cost: 22 }
+          ],
+          checklist: [
+            { id: 'ck-1', label: 'Vraie nappe en tissu', done: true },
+            { id: 'ck-2', label: 'Verres adaptés & bougies', done: false },
+            { id: 'ck-3', label: 'Coupe-cigare & allumettes', done: false }
+          ]
+        }
+      ],
+      vestiaire: {
+        measures: { height: '', weight: '', chest: '', waist: '', collar: '', jacket: '', pants: '', shoe: '' },
+        items: [
+          { id: 'vs-1', name: 'Veste cirée olive', criteria: 'Coton huilé olive, coupe droite', maxPrice: 110, status: 'À chiner' },
+          { id: 'vs-2', name: 'Chino bleu marine épais', criteria: '100 % coton lourd, bleu marine', maxPrice: 40, status: 'Trouvé' },
+          { id: 'vs-3', name: 'Souliers cuir marron', criteria: 'Cuir pleine fleur marron, cousu Goodyear', maxPrice: 85, status: 'À chiner' }
+        ]
+      },
+      cap: {
+        garage: {
+          model: 'Mercedes-Benz 190E (W201) ou W124',
+          saved: 1200,
+          target: 6000,
+          steps: [
+            { id: 'gs-1', label: 'Recherche exemplaire sain sans rouille', done: false },
+            { id: 'gs-2', label: 'Achat & vérification historique', done: false },
+            { id: 'gs-3', label: 'Révision mécanique complète (fluides, filtres)', done: false },
+            { id: 'gs-4', label: 'Carrosserie & nettoyage intérieur', done: false }
+          ]
+        },
+        goals: [
+          { id: 'cg-1', title: 'Patrimoine (PEA / Bourse)', current: 2000, target: 15000 },
+          { id: 'cg-2', title: 'Indépendance (Fonds de sécurité)', current: 1500, target: 5000 },
+          { id: 'cg-3', title: 'Cap personnel', current: 1000, target: 10000 }
+        ]
+      }
+    };
+
+    let state = loadState();
+    let currentBookStatusTab = 'Tous';
+    let currentCaveCat = 'Tout';
+    let modalStrength = 3;
+    let modalAromas = [];
+    let activeBanquetId = state.banquets[0] ? state.banquets[0].id : null;
+    let pendingMergeData = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) { console.error(e); }
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+
+    function saveState(msg = 'Enregistré') {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { console.error(e); }
+      if (msg) showToast(msg);
+      renderAll();
+    }
+
+    let toastTimer;
+    function showToast(text) {
+      const el = document.getElementById('toast');
+      el.textContent = text;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2100);
+    }
+
+    function uid(prefix) { return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`; }
+    function esc(str) { return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+    function copyText(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(msg || 'Copié !'); } catch (e) { showToast('Copie impossible'); }
+      document.body.removeChild(ta);
+    }
+
+    /* ==========================================================================
+       NAVIGATION & PROFIL
+       ========================================================================== */
+    function toggleSidebar(open) {
+      document.getElementById('sidebar').classList.toggle('open', open);
+      document.getElementById('sidebar-overlay').classList.toggle('open', open);
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      toggleSidebar(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openProfileModal() {
+      document.getElementById('profile-input').value = state.username || 'Louis-Joseph';
+      document.getElementById('modal-profile').classList.add('open');
+    }
+
+    function saveProfile() {
+      const val = document.getElementById('profile-input').value.trim();
+      if (!val) return;
+      const old = state.username;
+      state.username = val;
+      state.books.forEach(x => { if (x.proposePar === old) x.proposePar = val; });
+      state.cave.forEach(x => { if (x.proposePar === old) x.proposePar = val; });
+      state.banquets.forEach(x => { if (x.proposePar === old) x.proposePar = val; });
+      closeModal('modal-profile');
+      saveState(`Membre : ${val}`);
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    /* ==========================================================================
+       1. VUE D'ENSEMBLE
+       ========================================================================== */
+    function renderDashboard() {
+      const enCours = state.books.filter(b => b.status === 'En cours').length;
+      const lus = state.books.filter(b => b.status === 'Lu').length;
+      const cigars = state.cave.filter(c => c.category === 'Cigare').length;
+      const g = state.cap.garage;
+      const garagePct = g.target > 0 ? Math.min(100, Math.round((g.saved / g.target) * 100)) : 0;
+
+      document.getElementById('dash-stats').innerHTML = `
+        <div class="card card-hover" style="cursor:pointer;" onclick="switchTab('biblio')">
+          <div class="text-xs text-muted" style="text-transform:uppercase; letter-spacing:0.1em;">Bibliothèque</div>
+          <div class="stat-value">${state.books.length}</div>
+          <div class="text-xs text-muted">${enCours} en cours • ${lus} lu(s)</div>
+        </div>
+        <div class="card card-hover" style="cursor:pointer;" onclick="switchTab('cave')">
+          <div class="text-xs text-muted" style="text-transform:uppercase; letter-spacing:0.1em;">Cave & Table</div>
+          <div class="stat-value">${state.cave.length}</div>
+          <div class="text-xs text-muted">${cigars} cigare(s) • ${state.cave.length - cigars} autre(s)</div>
+        </div>
+        <div class="card card-hover" style="cursor:pointer;" onclick="switchTab('vestiaire')">
+          <div class="text-xs text-muted" style="text-transform:uppercase; letter-spacing:0.1em;">Vestiaire</div>
+          <div class="stat-value">${state.vestiaire.items.filter(i => i.status !== 'Trouvé').length}</div>
+          <div class="text-xs text-muted">pièce(s) à chiner</div>
+        </div>
+        <div class="card card-hover" style="cursor:pointer;" onclick="switchTab('cap')">
+          <div class="text-xs text-muted" style="text-transform:uppercase; letter-spacing:0.1em;">Garage</div>
+          <div class="stat-value">${garagePct}%</div>
+          <div class="progress-track mt-1"><div class="progress-fill" style="width:${garagePct}%"></div></div>
+        </div>
+      `;
+
+      const combined = [
+        ...state.books.map(b => ({ title: b.title, sub: `Livre • ${b.status}`, by: b.proposePar || state.username, ts: b.createdAt || 0, tab: 'biblio' })),
+        ...state.cave.map(c => ({ title: c.name, sub: c.category, by: c.proposePar || state.username, ts: c.createdAt || 0, tab: 'cave' }))
+      ].sort((a, b) => b.ts - a.ts).slice(0, 5);
+
+      document.getElementById('dash-recent').innerHTML = combined.map(item => `
+        <div class="check-row" style="cursor:pointer;" onclick="switchTab('${item.tab}')">
+          <div>
+            <strong class="text-sm">${esc(item.title)}</strong>
+            <div class="text-xs text-muted">${esc(item.sub)}</div>
+          </div>
+          <span class="badge">${item.by === state.username ? 'Moi' : esc(item.by)}</span>
+        </div>
+      `).join('');
+    }
+
+    /* ==========================================================================
+       2. BIBLIOTHÈQUE & NOTES
+       ========================================================================== */
+    function setBookStatusTab(tab) {
+      currentBookStatusTab = tab;
+      renderBiblio();
+    }
+
+    function toggleBookVote(id, targetVote) {
+      const b = state.books.find(x => x.id === id);
+      if (!b) return;
+      b.vote = (b.vote === targetVote) ? 'neutral' : targetVote;
+      saveState(b.vote === 'liked' ? 'Marqué comme aimé' : (b.vote === 'disliked' ? 'Marqué comme pas aimé' : 'Avis retiré'));
+    }
+
+    function quickChangeBookStatus(id, newStatus) {
+      const b = state.books.find(x => x.id === id);
+      if (!b) return;
+      b.status = newStatus;
+      saveState(`Statut : ${newStatus}`);
+    }
+
+    function renderBookCard(b) {
+      const statusCls = b.status === 'Lu' ? 'status-lu' : (b.status === 'En cours' ? 'status-encours' : 'status-alire');
+      const badgeHtml = b.status === 'Lu'
+        ? `<span class="badge badge-green">${ICO_CHECK} Lu</span>`
+        : (b.status === 'En cours'
+            ? `<span class="badge badge-gold">En cours</span>`
+            : `<span class="badge badge-slate">À lire</span>`);
+      const isFriend = b.proposePar && b.proposePar !== state.username;
+
+      return `
+        <article class="card card-hover book-card ${statusCls}">
+          <div>
+            <div class="flex-between mb-1">
+              <div class="flex-row" style="gap:0.35rem;">
+                ${badgeHtml}
+                ${b.theme ? `<span class="badge">${esc(b.theme)}</span>` : ''}
+                ${isFriend ? `<span class="badge badge-gold">Par ${esc(b.proposePar)}</span>` : ''}
+              </div>
+              <select class="status-quick-select" aria-label="Changer le statut" onchange="quickChangeBookStatus('${b.id}', this.value)">
+                <option value="À lire" ${b.status === 'À lire' ? 'selected' : ''}>À lire</option>
+                <option value="En cours" ${b.status === 'En cours' ? 'selected' : ''}>En cours</option>
+                <option value="Lu" ${b.status === 'Lu' ? 'selected' : ''}>Lu</option>
+              </select>
+            </div>
+
+            <h3 class="serif" style="font-size:1.14rem; cursor:pointer;" onclick="openBookModal('${b.id}')">${esc(b.title)}</h3>
+            <p class="text-sm text-muted">${esc(b.author || 'Auteur non renseigné')}</p>
+
+            ${b.isbn ? `
+              <div class="flex-row mt-1" style="gap:0.45rem;">
+                <span class="mono text-xs text-gold">ISBN : ${esc(b.isbn)}</span>
+                <button class="btn btn-sm" style="padding:0.14rem 0.48rem; font-size:0.7rem;" onclick="copyIsbn(this, '${esc(b.isbn)}')">Copier</button>
+              </div>
+            ` : ''}
+
+            ${b.notes ? `<p class="text-xs text-muted mt-2" style="white-space:pre-line; background:var(--bg-input); padding:0.65rem; border-radius:0.45rem;">${esc(b.notes)}</p>` : ''}
+          </div>
+
+          <div class="flex-between" style="padding-top:0.65rem; border-top:1px solid var(--border);">
+            <div class="vote-group">
+              <button class="vote-btn ${b.vote === 'liked' ? 'liked' : ''}" title="Aimé" onclick="toggleBookVote('${b.id}', 'liked')">${ICO_THUMB_UP}</button>
+              <button class="vote-btn ${b.vote === 'disliked' ? 'disliked' : ''}" title="Pas aimé" onclick="toggleBookVote('${b.id}', 'disliked')">${ICO_THUMB_DOWN}</button>
+            </div>
+            <button class="btn btn-sm" onclick="openBookModal('${b.id}')">Notes / Modifier</button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderBiblio() {
+      const cAll = state.books.length;
+      const cEncours = state.books.filter(b => b.status === 'En cours').length;
+      const cAlire = state.books.filter(b => b.status === 'À lire').length;
+      const cLu = state.books.filter(b => b.status === 'Lu').length;
+
+      document.getElementById('biblio-status-pills').innerHTML = `
+        <button class="pill ${currentBookStatusTab === 'Tous' ? 'active' : ''}" onclick="setBookStatusTab('Tous')">Tous <span class="pill-count">${cAll}</span></button>
+        <button class="pill ${currentBookStatusTab === 'En cours' ? 'active' : ''}" onclick="setBookStatusTab('En cours')">En cours <span class="pill-count">${cEncours}</span></button>
+        <button class="pill ${currentBookStatusTab === 'À lire' ? 'active' : ''}" onclick="setBookStatusTab('À lire')">À lire <span class="pill-count">${cAlire}</span></button>
+        <button class="pill ${currentBookStatusTab === 'Lu' ? 'active' : ''}" onclick="setBookStatusTab('Lu')">Lus <span class="pill-count">${cLu}</span></button>
+      `;
+
+      const memSel = document.getElementById('biblio-member-filter');
+      const prevMem = memSel.value;
+      const members = Array.from(new Set(state.books.map(b => b.proposePar || state.username)));
+      memSel.innerHTML = `<option value="Tous">Tous les membres</option>` +
+        members.map(m => `<option value="${esc(m)}">${m === state.username ? 'Moi (' + esc(m) + ')' : esc(m)}</option>`).join('');
+      if (members.includes(prevMem) || prevMem === 'Tous') memSel.value = prevMem;
+
+      const q = document.getElementById('biblio-search').value.trim().toLowerCase();
+      const voteF = document.getElementById('biblio-vote-filter').value;
+      const memF = memSel.value;
+
+      const filtered = state.books.filter(b => {
+        if (currentBookStatusTab !== 'Tous' && b.status !== currentBookStatusTab) return false;
+        if (voteF !== 'Tous' && (b.vote || 'neutral') !== voteF) return false;
+        if (memF !== 'Tous' && (b.proposePar || state.username) !== memF) return false;
+        if (q) {
+          const hay = `${b.title} ${b.author} ${b.isbn} ${b.theme || ''} ${b.notes || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const container = document.getElementById('biblio-container');
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="card text-muted text-sm" style="text-align:center; padding:2rem;">Aucun livre ne correspond à ces filtres.</div>`;
+        return;
+      }
+
+      if (currentBookStatusTab === 'Tous') {
+        const groups = [
+          { key: 'En cours', label: 'En cours', color: 'var(--accent-gold)' },
+          { key: 'À lire', label: 'À lire', color: 'var(--accent-slate)' },
+          { key: 'Lu', label: 'Lus', color: 'var(--accent-green)' }
+        ];
+        container.innerHTML = groups.map(g => {
+          const items = filtered.filter(b => b.status === g.key);
+          if (items.length === 0) return '';
+          return `
+            <div class="book-section-head">
+              <span class="book-section-dot" style="background:${g.color};"></span>
+              <h3 class="serif" style="font-size:1.08rem;">${g.label}</h3>
+              <span class="badge mono">${items.length}</span>
+            </div>
+            <div class="grid-2">${items.map(renderBookCard).join('')}</div>
+          `;
+        }).join('');
+      } else {
+        container.innerHTML = `<div class="grid-2">${filtered.map(renderBookCard).join('')}</div>`;
+      }
+    }
+
+    function copyIsbn(btn, isbn) {
+      copyText(isbn, 'ISBN copié');
+      const prev = btn.textContent;
+      btn.textContent = 'Copié !';
+      setTimeout(() => btn.textContent = prev, 1500);
+    }
+
+    function openBookModal(id = null) {
+      const delBtn = document.getElementById('book-delete-btn');
+      if (id) {
+        const b = state.books.find(x => x.id === id);
+        if (!b) return;
+        document.getElementById('book-modal-title').textContent = 'Fiche Livre';
+        document.getElementById('book-id').value = b.id;
+        document.getElementById('book-title').value = b.title;
+        document.getElementById('book-author').value = b.author || '';
+        document.getElementById('book-isbn').value = b.isbn || '';
+        document.getElementById('book-theme').value = b.theme || '';
+        document.getElementById('book-status').value = b.status || 'À lire';
+        document.getElementById('book-vote').value = b.vote || 'neutral';
+        document.getElementById('book-notes').value = b.notes || '';
+        delBtn.classList.remove('hidden');
+      } else {
+        document.getElementById('book-modal-title').textContent = 'Ajouter un livre';
+        document.getElementById('book-id').value = '';
+        document.getElementById('book-title').value = '';
+        document.getElementById('book-author').value = '';
+        document.getElementById('book-isbn').value = '';
+        document.getElementById('book-theme').value = '';
+        document.getElementById('book-status').value = 'À lire';
+        document.getElementById('book-vote').value = 'neutral';
+        document.getElementById('book-notes').value = '';
+        delBtn.classList.add('hidden');
+      }
+      document.getElementById('modal-book').classList.add('open');
+    }
+
+    function saveBook() {
+      const title = document.getElementById('book-title').value.trim();
+      if (!title) { showToast('Indiquez un titre'); return; }
+      const id = document.getElementById('book-id').value;
+      const payload = {
+        title,
+        author: document.getElementById('book-author').value.trim(),
+        isbn: document.getElementById('book-isbn').value.trim(),
+        theme: document.getElementById('book-theme').value.trim(),
+        status: document.getElementById('book-status').value,
+        vote: document.getElementById('book-vote').value,
+        notes: document.getElementById('book-notes').value.trim()
+      };
+      if (id) {
+        const idx = state.books.findIndex(x => x.id === id);
+        if (idx !== -1) state.books[idx] = { ...state.books[idx], ...payload };
+      } else {
+        state.books.unshift({ id: uid('bk'), proposePar: state.username, createdAt: Date.now(), ...payload });
+      }
+      closeModal('modal-book');
+      saveState('Livre enregistré');
+    }
+
+    function deleteBookFromModal() {
+      const id = document.getElementById('book-id').value;
+      state.books = state.books.filter(x => x.id !== id);
+      closeModal('modal-book');
+      saveState('Livre supprimé');
+    }
+
+    /* ==========================================================================
+       3. CAVE, CIGARES & TABLE
+       ========================================================================== */
+    function setCaveCat(cat) {
+      currentCaveCat = cat;
+      document.querySelectorAll('#cave-cat-pills .pill').forEach(p => {
+        p.classList.toggle('active', p.textContent.trim() === cat);
+      });
+      renderCave();
+    }
+
+    function toggleCaveVote(id, targetVote) {
+      const c = state.cave.find(x => x.id === id);
+      if (!c) return;
+      c.vote = (c.vote === targetVote) ? 'neutral' : targetVote;
+      saveState(c.vote === 'liked' ? 'Marqué comme aimé' : (c.vote === 'disliked' ? 'Marqué comme pas aimé' : 'Avis retiré'));
+    }
+
+    function renderCave() {
+      const memSel = document.getElementById('cave-member-filter');
+      const prevMem = memSel.value;
+      const members = Array.from(new Set(state.cave.map(c => c.proposePar || state.username)));
+      memSel.innerHTML = `<option value="Tous">Tous les membres</option>` +
+        members.map(m => `<option value="${esc(m)}">${m === state.username ? 'Moi (' + esc(m) + ')' : esc(m)}</option>`).join('');
+      if (members.includes(prevMem) || prevMem === 'Tous') memSel.value = prevMem;
+
+      const q = document.getElementById('cave-search').value.trim().toLowerCase();
+      const voteF = document.getElementById('cave-vote-filter').value;
+      const memF = memSel.value;
+
+      const list = state.cave.filter(c => {
+        if (currentCaveCat !== 'Tout' && c.category !== currentCaveCat) return false;
+        if (voteF !== 'Tous' && (c.vote || 'neutral') !== voteF) return false;
+        if (memF !== 'Tous' && (c.proposePar || state.username) !== memF) return false;
+        if (q) {
+          const hay = `${c.name} ${c.category} ${c.vitole || ''} ${c.origin || ''} ${c.place || ''} ${(c.aromas || []).join(' ')} ${c.notes || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const grid = document.getElementById('cave-grid');
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="card text-muted text-sm" style="grid-column:1/-1; text-align:center; padding:2rem;">Aucune fiche trouvée.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(c => {
+        const isCigar = c.category === 'Cigare';
+        const isFriend = c.proposePar && c.proposePar !== state.username;
+        let strengthHtml = '';
+        if (isCigar) {
+          let dots = '';
+          for (let i = 1; i <= 5; i++) dots += `<span class="s-dot ${i <= (c.strength || 3) ? 'filled' : ''}"></span>`;
+          strengthHtml = `
+            <div class="flex-between text-xs mt-1" style="background:var(--bg-input); padding:0.4rem 0.6rem; border-radius:0.42rem;">
+              <span class="text-muted">Puissance</span>
+              <span class="strength-dots">${dots}</span>
+            </div>
+          `;
+        }
+
+        return `
+          <article class="card card-hover" style="display:flex; flex-direction:column; justify-content:space-between; gap:0.7rem;">
+            <div>
+              <div class="flex-between mb-1">
+                <span class="badge badge-gold">${esc(c.category)}</span>
+                ${isFriend ? `<span class="badge">Par ${esc(c.proposePar)}</span>` : ''}
+              </div>
+              <h3 class="serif" style="font-size:1.1rem;">${esc(c.name)}</h3>
+              ${isCigar
+                ? `<p class="text-xs text-muted mt-1">${esc(c.vitole || 'Vitole libre')} • ${esc(c.origin || 'Terroir libre')}${c.place ? ' • ' + esc(c.place) : ''}</p>`
+                : `<p class="text-xs text-muted mt-1">${esc(c.place || '')}</p>`
+              }
+              ${strengthHtml}
+              ${isCigar && c.aromas && c.aromas.length ? `
+                <div class="flex-row mt-1" style="gap:0.3rem;">
+                  ${c.aromas.map(a => `<span class="badge" style="font-size:0.68rem;">${esc(a)}</span>`).join('')}
+                </div>
+              ` : ''}
+              ${isCigar && c.pairing ? `<p class="text-xs text-muted mt-1">Accords : ${esc(c.pairing)}</p>` : ''}
+              ${c.notes ? `<p class="text-xs text-muted mt-2" style="white-space:pre-line;">${esc(c.notes)}</p>` : ''}
+            </div>
+
+            <div class="flex-between" style="padding-top:0.65rem; border-top:1px solid var(--border);">
+              <div class="flex-row" style="gap:0.6rem;">
+                <div class="vote-group">
+                  <button class="vote-btn ${c.vote === 'liked' ? 'liked' : ''}" title="Aimé" onclick="toggleCaveVote('${c.id}', 'liked')">${ICO_THUMB_UP}</button>
+                  <button class="vote-btn ${c.vote === 'disliked' ? 'disliked' : ''}" title="Pas aimé" onclick="toggleCaveVote('${c.id}', 'disliked')">${ICO_THUMB_DOWN}</button>
+                </div>
+                <span class="mono text-sm text-gold"><strong>${c.price ? esc(c.price) + ' €' : '—'}</strong></span>
+              </div>
+              <button class="btn btn-sm" onclick="openCaveModal('${c.id}')">Modifier</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderModalStrength() {
+      let html = '';
+      for (let i = 1; i <= 5; i++) {
+        html += `<button type="button" class="s-dot-btn ${i <= modalStrength ? 'filled' : ''}" onclick="modalStrength=${i};renderModalStrength();"></button>`;
+      }
+      html += `<span class="text-xs text-gold" style="margin-left:0.35rem;">${modalStrength}/5</span>`;
+      document.getElementById('cave-strength-selector').innerHTML = html;
+    }
+
+    function renderModalAromas() {
+      document.getElementById('cave-aromas-selector').innerHTML = AROMAS_LIST.map(a => `
+        <button type="button" class="aroma-tag ${modalAromas.includes(a) ? 'selected' : ''}" onclick="toggleModalAroma('${a}')">${a}</button>
+      `).join('');
+    }
+
+    function toggleModalAroma(aroma) {
+      if (modalAromas.includes(aroma)) modalAromas = modalAromas.filter(x => x !== aroma);
+      else modalAromas.push(aroma);
+      renderModalAromas();
+    }
+
+    function toggleCaveFormFields() {
+      const isCigar = document.getElementById('cave-category').value === 'Cigare';
+      document.getElementById('cave-cigar-fields').classList.toggle('hidden', !isCigar);
+    }
+
+    function openCaveModal(id = null, defaultCat = 'Cigare') {
+      const delBtn = document.getElementById('cave-delete-btn');
+      if (id) {
+        const c = state.cave.find(x => x.id === id);
+        if (!c) return;
+        document.getElementById('cave-modal-title').textContent = 'Modifier la fiche';
+        document.getElementById('cave-id').value = c.id;
+        document.getElementById('cave-category').value = c.category;
+        document.getElementById('cave-name').value = c.name;
+        document.getElementById('cave-vitole').value = c.vitole || '';
+        document.getElementById('cave-origin').value = c.origin || '';
+        document.getElementById('cave-pairing').value = c.pairing || '';
+        modalStrength = c.strength || 3;
+        modalAromas = Array.isArray(c.aromas) ? [...c.aromas] : [];
+        document.getElementById('cave-place').value = c.place || '';
+        document.getElementById('cave-price').value = c.price || '';
+        document.getElementById('cave-vote').value = c.vote || 'neutral';
+        document.getElementById('cave-notes').value = c.notes || '';
+        delBtn.classList.remove('hidden');
+      } else {
+        document.getElementById('cave-modal-title').textContent = 'Nouvelle fiche';
+        document.getElementById('cave-id').value = '';
+        document.getElementById('cave-category').value = defaultCat;
+        document.getElementById('cave-name').value = '';
+        document.getElementById('cave-vitole').value = '';
+        document.getElementById('cave-origin').value = '';
+        document.getElementById('cave-pairing').value = '';
+        modalStrength = 3;
+        modalAromas = [];
+        document.getElementById('cave-place').value = '';
+        document.getElementById('cave-price').value = '';
+        document.getElementById('cave-vote').value = 'neutral';
+        document.getElementById('cave-notes').value = '';
+        delBtn.classList.add('hidden');
+      }
+      renderModalStrength();
+      renderModalAromas();
+      toggleCaveFormFields();
+      document.getElementById('modal-cave').classList.add('open');
+    }
+
+    function saveCaveItem() {
+      const name = document.getElementById('cave-name').value.trim();
+      if (!name) { showToast('Indiquez un nom'); return; }
+      const id = document.getElementById('cave-id').value;
+      const payload = {
+        category: document.getElementById('cave-category').value,
+        name,
+        vitole: document.getElementById('cave-vitole').value.trim(),
+        origin: document.getElementById('cave-origin').value.trim(),
+        pairing: document.getElementById('cave-pairing').value.trim(),
+        strength: modalStrength,
+        aromas: [...modalAromas],
+        place: document.getElementById('cave-place').value.trim(),
+        price: document.getElementById('cave-price').value.trim(),
+        vote: document.getElementById('cave-vote').value,
+        notes: document.getElementById('cave-notes').value.trim()
+      };
+      if (id) {
+        const idx = state.cave.findIndex(x => x.id === id);
+        if (idx !== -1) state.cave[idx] = { ...state.cave[idx], ...payload };
+      } else {
+        state.cave.unshift({ id: uid('cv'), proposePar: state.username, createdAt: Date.now(), ...payload });
+      }
+      closeModal('modal-cave');
+      saveState('Fiche enregistrée');
+    }
+
+    function deleteCaveFromModal() {
+      const id = document.getElementById('cave-id').value;
+      state.cave = state.cave.filter(x => x.id !== id);
+      closeModal('modal-cave');
+      saveState('Fiche supprimée');
+    }
+
+    /* ==========================================================================
+       4. BANQUETS & DÎNERS
+       ========================================================================== */
+    function renderBanquets() {
+      const tabs = document.getElementById('banquet-tabs');
+      if (state.banquets.length === 0) {
+        tabs.innerHTML = '';
+        document.getElementById('banquet-content').innerHTML = `<div class="card text-muted text-sm">Aucun événement prévu.</div>`;
+        return;
+      }
+      if (!state.banquets.some(d => d.id === activeBanquetId)) activeBanquetId = state.banquets[0].id;
+
+      tabs.innerHTML = state.banquets.map(d => `
+        <button class="pill ${d.id === activeBanquetId ? 'active' : ''}" onclick="activeBanquetId='${d.id}';renderBanquets();">
+          ${esc(d.title)}${d.proposePar && d.proposePar !== state.username ? ' (' + esc(d.proposePar) + ')' : ''}
+        </button>
+      `).join('');
+
+      const d = state.banquets.find(x => x.id === activeBanquetId);
+      const total = (d.expenses || []).reduce((s, e) => s + (Number(e.cost) || 0), 0);
+      const perPerson = d.guestsCount > 0 ? (total / d.guestsCount).toFixed(1) : '0';
+      const done = (d.checklist || []).filter(c => c.done).length;
+      const pct = d.checklist && d.checklist.length ? Math.round((done / d.checklist.length) * 100) : 0;
+
+      document.getElementById('banquet-content').innerHTML = `
+        <div class="card mb-2">
+          <div class="flex-between mb-2">
+            <h3 class="serif">${esc(d.title)}</h3>
+            <button class="btn btn-sm btn-danger" onclick="deleteBanquet('${d.id}')">Supprimer</button>
+          </div>
+          <div class="grid-2" style="gap:0.75rem;">
+            <div>
+              <label class="field-label">Titre</label>
+              <input type="text" class="input" value="${esc(d.title)}" onchange="updateBanquet('title', this.value)" />
+            </div>
+            <div class="grid-2" style="grid-template-columns:1fr 1fr; gap:0.5rem;">
+              <div>
+                <label class="field-label">Date</label>
+                <input type="date" class="input mono" value="${esc(d.date)}" onchange="updateBanquet('date', this.value)" />
+              </div>
+              <div>
+                <label class="field-label">Convives</label>
+                <input type="number" min="1" class="input mono" value="${d.guestsCount || 1}" onchange="updateBanquet('guestsCount', Math.max(1, Number(this.value)))" />
+              </div>
+            </div>
+            <div>
+              <label class="field-label">Lieu</label>
+              <input type="text" class="input" value="${esc(d.location)}" onchange="updateBanquet('location', this.value)" />
+            </div>
+            <div>
+              <label class="field-label">Menu / Boissons / Cigares prévus</label>
+              <textarea class="input" rows="2" onchange="updateBanquet('menu', this.value)">${esc(d.menu || '')}</textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="flex-between mb-2">
+              <h4 class="serif">Budget partagé</h4>
+              <div class="text-xs mono">Total : <strong class="text-gold">${total} €</strong> • Par pers. : <strong class="text-gold">${perPerson} €</strong></div>
+            </div>
+            ${(d.expenses || []).map(e => `
+              <div class="check-row">
+                <span>${esc(e.label)}</span>
+                <div class="flex-row" style="gap:0.45rem;">
+                  <strong class="mono text-gold">${e.cost} €</strong>
+                  <button class="btn btn-sm btn-danger" onclick="deleteBanquetExp('${e.id}')">×</button>
+                </div>
+              </div>
+            `).join('')}
+            <div class="flex-row mt-1">
+              <input type="text" id="bq-exp-name" class="input" style="flex:1;" placeholder="Poste de dépense..." />
+              <input type="number" id="bq-exp-cost" class="input mono" style="width:85px;" placeholder="€" />
+              <button class="btn btn-sm btn-brass" onclick="addBanquetExp()">+</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="flex-between mb-1">
+              <h4 class="serif">Check-list logistique</h4>
+              <span class="mono text-xs text-gold">${pct}%</span>
+            </div>
+            <div class="progress-track mb-2"><div class="progress-fill" style="width:${pct}%"></div></div>
+            ${(d.checklist || []).map(c => `
+              <div class="check-row">
+                <label>
+                  <input type="checkbox" ${c.done ? 'checked' : ''} onchange="toggleBanquetCheck('${c.id}')" />
+                  <span class="${c.done ? 'done-text' : ''}">${esc(c.label)}</span>
+                </label>
+                <button class="btn btn-sm btn-danger" onclick="deleteBanquetCheck('${c.id}')">×</button>
+              </div>
+            `).join('')}
+            <div class="flex-row mt-1">
+              <input type="text" id="bq-chk-name" class="input" style="flex:1;" placeholder="Nappe, bougies, bois..." />
+              <button class="btn btn-sm btn-brass" onclick="addBanquetCheck()">+</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function addBanquet() {
+      const nd = {
+        id: uid('bq'),
+        title: 'Nouveau banquet',
+        date: new Date().toISOString().slice(0, 10),
+        location: 'À définir',
+        guestsCount: 4,
+        menu: '',
+        proposePar: state.username,
+        expenses: [],
+        checklist: [{ id: uid('ck'), label: 'Vraie nappe & bougies', done: false }]
+      };
+      state.banquets.unshift(nd);
+      activeBanquetId = nd.id;
+      saveState('Événement créé');
+    }
+    function updateBanquet(field, val) { const d = state.banquets.find(x => x.id === activeBanquetId); if (d) { d[field] = val; saveState(); } }
+    function deleteBanquet(id) { state.banquets = state.banquets.filter(x => x.id !== id); activeBanquetId = state.banquets[0] ? state.banquets[0].id : null; saveState('Événement supprimé'); }
+    function addBanquetExp() {
+      const d = state.banquets.find(x => x.id === activeBanquetId);
+      const label = document.getElementById('bq-exp-name').value.trim();
+      const cost = Number(document.getElementById('bq-exp-cost').value) || 0;
+      if (!d || !label) return;
+      d.expenses.push({ id: uid('ex'), label, cost });
+      saveState();
+    }
+    function deleteBanquetExp(eid) { const d = state.banquets.find(x => x.id === activeBanquetId); if (d) { d.expenses = d.expenses.filter(e => e.id !== eid); saveState(); } }
+    function addBanquetCheck() {
+      const d = state.banquets.find(x => x.id === activeBanquetId);
+      const label = document.getElementById('bq-chk-name').value.trim();
+      if (!d || !label) return;
+      d.checklist.push({ id: uid('ck'), label, done: false });
+      saveState();
+    }
+    function toggleBanquetCheck(cid) { const d = state.banquets.find(x => x.id === activeBanquetId); const c = d && d.checklist.find(x => x.id === cid); if (c) { c.done = !c.done; saveState(); } }
+    function deleteBanquetCheck(cid) { const d = state.banquets.find(x => x.id === activeBanquetId); if (d) { d.checklist = d.checklist.filter(x => x.id !== cid); saveState(); } }
+
+    /* ==========================================================================
+       5. VESTIAIRE & MESURES (PRIVÉ)
+       ========================================================================== */
+    function renderVestiaire() {
+      const m = state.vestiaire.measures;
+      ['height', 'weight', 'chest', 'waist', 'collar', 'jacket', 'pants', 'shoe'].forEach(k => {
+        const el = document.getElementById(`m-${k}`);
+        if (el) el.value = m[k] || '';
+      });
+      const activeCount = state.vestiaire.items.filter(i => i.status !== 'Trouvé').length;
+      document.getElementById('vest-counter').textContent = `${activeCount} à chiner`;
+
+      document.getElementById('vest-tbody').innerHTML = state.vestiaire.items.map(i => `
+        <tr>
+          <td>
+            <select class="status-quick-select" onchange="updateVestStatus('${i.id}', this.value)">
+              <option value="À chiner" ${i.status === 'À chiner' ? 'selected' : ''}>À chiner</option>
+              <option value="Trouvé" ${i.status === 'Trouvé' ? 'selected' : ''}>Trouvé</option>
+            </select>
+          </td>
+          <td class="${i.status === 'Trouvé' ? 'done-text' : ''}"><strong>${esc(i.name)}</strong></td>
+          <td class="text-xs text-muted">${esc(i.criteria)}</td>
+          <td class="mono">${i.maxPrice ? i.maxPrice + ' €' : '—'}</td>
+          <td style="text-align:right;"><button class="btn btn-sm btn-danger" onclick="deleteVestItem('${i.id}')">×</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function saveMeasure(key, val) {
+      state.vestiaire.measures[key] = val;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+    function addVestItem() {
+      const name = document.getElementById('v-new-name').value.trim();
+      if (!name) return;
+      state.vestiaire.items.push({
+        id: uid('vs'),
+        name,
+        criteria: document.getElementById('v-new-criteria').value.trim(),
+        maxPrice: Number(document.getElementById('v-new-max').value) || 0,
+        status: 'À chiner'
+      });
+      document.getElementById('v-new-name').value = '';
+      document.getElementById('v-new-criteria').value = '';
+      document.getElementById('v-new-max').value = '';
+      saveState('Pièce ajoutée');
+    }
+    function updateVestStatus(id, val) { const i = state.vestiaire.items.find(x => x.id === id); if (i) { i.status = val; saveState(); } }
+    function deleteVestItem(id) { state.vestiaire.items = state.vestiaire.items.filter(x => x.id !== id); saveState('Pièce supprimée'); }
+
+    /* ==========================================================================
+       6. CAP & GARAGE (PRIVÉ)
+       ========================================================================== */
+    function renderCap() {
+      const g = state.cap.garage;
+      document.getElementById('car-model').value = g.model || '';
+      document.getElementById('car-saved').value = g.saved || 0;
+      document.getElementById('car-target').value = g.target || 0;
+
+      const pct = g.target > 0 ? Math.min(100, Math.round((g.saved / g.target) * 100)) : 0;
+      document.getElementById('car-pct').textContent = `${pct}%`;
+      document.getElementById('car-bar').style.width = `${pct}%`;
+
+      document.getElementById('car-steps-list').innerHTML = (g.steps || []).map(s => `
+        <div class="check-row">
+          <label>
+            <input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleCarStep('${s.id}')" />
+            <span class="${s.done ? 'done-text' : ''}">${esc(s.label)}</span>
+          </label>
+          <button class="btn btn-sm btn-danger" onclick="deleteCarStep('${s.id}')">×</button>
+        </div>
+      `).join('');
+
+      document.getElementById('cap-goals-list').innerHTML = (state.cap.goals || []).map(goal => {
+        const gpct = goal.target > 0 ? Math.min(100, Math.round((goal.current / goal.target) * 100)) : 0;
+        return `
+          <div class="card mb-2" style="background:var(--bg-card-alt); padding:0.9rem;">
+            <input type="text" class="input mb-1" style="font-weight:600;" value="${esc(goal.title)}" onchange="updateCapGoal('${goal.id}', 'title', this.value)" />
+            <div class="grid-2" style="grid-template-columns:1fr 1fr; gap:0.55rem;">
+              <div>
+                <label class="field-label">Actuel (€)</label>
+                <input type="number" class="input mono" value="${goal.current}" onchange="updateCapGoal('${goal.id}', 'current', Number(this.value))" />
+              </div>
+              <div>
+                <label class="field-label">Objectif (€)</label>
+                <input type="number" class="input mono" value="${goal.target}" onchange="updateCapGoal('${goal.id}', 'target', Number(this.value))" />
+              </div>
+            </div>
+            <div class="flex-between text-xs mt-1 mb-1">
+              <span class="text-muted">Progression</span>
+              <strong class="mono text-gold">${gpct}%</strong>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${gpct}%"></div></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateGarage(field, val) {
+      state.cap.garage[field] = val;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderCap();
+      renderDashboard();
+    }
+    function addCarStep() {
+      const label = document.getElementById('car-new-step').value.trim();
+      if (!label) return;
+      state.cap.garage.steps.push({ id: uid('gs'), label, done: false });
+      document.getElementById('car-new-step').value = '';
+      saveState();
+    }
+    function toggleCarStep(id) { const s = state.cap.garage.steps.find(x => x.id === id); if (s) { s.done = !s.done; saveState(); } }
+    function deleteCarStep(id) { state.cap.garage.steps = state.cap.garage.steps.filter(x => x.id !== id); saveState(); }
+    function updateCapGoal(id, field, val) { const g = state.cap.goals.find(x => x.id === id); if (g) { g[field] = val; saveState(); } }
+
+    /* ==========================================================================
+       7. PARTAGE & FUSION LOCALE (TRIADE_SYNC: — TextEncoder / TextDecoder)
+       ========================================================================== */
+    function encodeBase64UTF8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binary = '';
+      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+      return btoa(binary);
+    }
+
+    function decodeBase64UTF8(b64) {
+      const binary = atob(b64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    function buildSharePackage() {
+      return {
+        type: 'TRIADE_SYNC_V1',
+        sender: state.username || 'Membre',
+        exportedAt: Date.now(),
+        books: state.books.map(b => ({ ...b, proposePar: b.proposePar || state.username })),
+        cave: state.cave.map(c => ({ ...c, proposePar: c.proposePar || state.username })),
+        banquets: state.banquets.map(d => ({ ...d, proposePar: d.proposePar || state.username }))
+      };
+    }
+
+    function openShareModal() {
+      document.getElementById('share-sender-label').textContent = state.username;
+      document.getElementById('share-counts-summary').textContent =
+        `${state.books.length} livre(s) • ${state.cave.length} fiche(s) Cave & Table • ${state.banquets.length} banquet(s)`;
+      document.getElementById('share-sync-preview').classList.add('hidden');
+      cancelMergePreview();
+      switchShareTab('send');
+      document.getElementById('modal-share').classList.add('open');
+    }
+
+    function switchShareTab(tab) {
+      document.getElementById('share-send-panel').classList.toggle('hidden', tab !== 'send');
+      document.getElementById('share-merge-panel').classList.toggle('hidden', tab !== 'merge');
+      document.getElementById('stab-send').classList.toggle('active', tab === 'send');
+      document.getElementById('stab-merge').classList.toggle('active', tab === 'merge');
+    }
+
+    function copySyncCode() {
+      const code = 'TRIADE_SYNC:' + encodeBase64UTF8(JSON.stringify(buildSharePackage()));
+      const prev = document.getElementById('share-sync-preview');
+      prev.value = code;
+      prev.classList.remove('hidden');
+      copyText(code, 'Bloc TRIADE_SYNC copié');
+    }
+
+    function downloadSyncJson() {
+      const blob = new Blob([JSON.stringify(buildSharePackage(), null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `la-triade-partage-${(state.username || 'membre').toLowerCase().replace(/\s+/g, '-')}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Fichier de partage téléchargé');
+    }
+
+    function loadMergeJsonFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => { document.getElementById('merge-textarea').value = e.target.result; analyzeMergeInput(); };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function analyzeMergeInput() {
+      const raw = document.getElementById('merge-textarea').value.trim();
+      if (!raw) { showToast('Collez un bloc ou chargez un fichier'); return; }
+      let parsed;
+      try {
+        parsed = raw.startsWith('TRIADE_SYNC:')
+          ? JSON.parse(decodeBase64UTF8(raw.slice('TRIADE_SYNC:'.length).trim()))
+          : JSON.parse(raw);
+      } catch (e) { showToast('Format invalide'); return; }
+
+      if (!parsed || parsed.type !== 'TRIADE_SYNC_V1') { showToast('Bloc non reconnu'); return; }
+
+      const exBooks = new Set(state.books.map(x => x.id));
+      const exCave = new Set(state.cave.map(x => x.id));
+      const exBanquets = new Set(state.banquets.map(x => x.id));
+
+      const newBooks = (parsed.books || []).filter(x => x && x.id && !exBooks.has(x.id));
+      const newCave = (parsed.cave || []).filter(x => x && x.id && !exCave.has(x.id));
+      const newBanquets = (parsed.banquets || []).filter(x => x && x.id && !exBanquets.has(x.id));
+
+      pendingMergeData = { sender: parsed.sender || 'Membre', newBooks, newCave, newBanquets };
+      const total = newBooks.length + newCave.length + newBanquets.length;
+
+      const box = document.getElementById('merge-preview-box');
+      const txt = document.getElementById('merge-preview-text');
+      const btn = document.getElementById('merge-confirm-btn');
+      box.classList.remove('hidden');
+
+      if (total === 0) {
+        txt.innerHTML = `Aucune nouveauté à importer depuis <strong>${esc(pendingMergeData.sender)}</strong>.`;
+        btn.classList.add('hidden');
+      } else {
+        txt.innerHTML = `<strong>Aperçu (${esc(pendingMergeData.sender)}) :</strong><br/>` +
+          `• ${newBooks.length} nouveau(x) livre(s)<br/>` +
+          `• ${newCave.length} nouvelle(s) fiche(s) Cave & Table<br/>` +
+          `• ${newBanquets.length} nouveau(x) banquet(s)<br/>` +
+          `<span class="text-xs text-muted">Vos données locales ne seront jamais écrasées.</span>`;
+        btn.classList.remove('hidden');
+      }
+    }
+
+    function confirmMerge() {
+      if (!pendingMergeData) return;
+      const { sender, newBooks, newCave, newBanquets } = pendingMergeData;
+      newBooks.forEach(b => state.books.push({ ...b, proposePar: b.proposePar || sender }));
+      newCave.forEach(c => state.cave.push({ ...c, proposePar: c.proposePar || sender }));
+      newBanquets.forEach(d => state.banquets.push({ ...d, proposePar: d.proposePar || sender }));
+      document.getElementById('merge-textarea').value = '';
+      cancelMergePreview();
+      closeModal('modal-share');
+      saveState(`Fusion effectuée (${sender})`);
+    }
+
+    function cancelMergePreview() {
+      pendingMergeData = null;
+      document.getElementById('merge-preview-box').classList.add('hidden');
+    }
+
+    /* ==========================================================================
+       SAUVEGARDE COMPLÈTE .JSON
+       ========================================================================== */
+    function openBackupModal() { document.getElementById('modal-backup').classList.add('open'); }
+
+    function exportFullBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `la-triade-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Sauvegarde exportée');
+    }
+
+    function importFullBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.books && parsed.cave && parsed.cap) {
+            state = parsed;
+            activeBanquetId = state.banquets && state.banquets[0] ? state.banquets[0].id : null;
+            closeModal('modal-backup');
+            saveState('Sauvegarde restaurée');
+          } else { showToast('Fichier invalide'); }
+        } catch (err) { showToast('Erreur de lecture'); }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    /* ==========================================================================
+       RENDU GLOBAL
+       ========================================================================== */
+    function renderAll() {
+      document.getElementById('sidebar-username').textContent = state.username || 'Louis-Joseph';
+      renderDashboard();
+      renderBiblio();
+      renderCave();
+      renderBanquets();
+      renderVestiaire();
+      renderCap();
+    }
+
+    window.addEventListener('DOMContentLoaded', renderAll);
+  </script>
+</body>
+</html>
